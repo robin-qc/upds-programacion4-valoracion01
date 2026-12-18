@@ -1,0 +1,133 @@
+@model VidaSanaCitas.Models.Cita
+@{
+    ViewData["Title"] = "Nueva Cita";
+}
+
+<div class="container py-3" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="h3 mb-0">Nueva cita – Vida Sana</h1>
+            <small class="text-muted">Los campos marcados con <span class="text-danger fw-bold">*</span> son obligatorios.</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Volver al listado</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Crear" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <h2 class="h6 text-primary border-bottom pb-2 mb-3">1. Datos del paciente</h2>
+
+                <div class="mb-3">
+                    <label asp-for="Paciente" class="form-label fw-semibold">
+                        Paciente <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Paciente" class="form-control" placeholder="Ej: Ana María López" maxlength="60" />
+                    <div class="form-text">Ingrese nombre y apellido (entre 3 y 60 caracteres).</div>
+                    <span asp-validation-for="Paciente" class="text-danger small fw-semibold d-block mt-1"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="Cedula" class="form-label fw-semibold">
+                            Cédula de identidad <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Cedula" class="form-control" placeholder="Ej: 12345678" inputmode="numeric" />
+                        <div class="form-text">Solo dígitos, entre 5 y 8 números (sin guiones ni puntos).</div>
+                        <span asp-validation-for="Cedula" class="text-danger small fw-semibold d-block mt-1"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="FechaNacimiento" class="form-label fw-semibold">
+                            Fecha de nacimiento <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                        <div class="form-text">No puede ser una fecha futura.</div>
+                        <span asp-validation-for="FechaNacimiento" class="text-danger small fw-semibold d-block mt-1"></span>
+                    </div>
+                </div>
+
+                <h2 class="h6 text-primary border-bottom pb-2 mt-2 mb-3">2. Detalles de la cita</h2>
+
+                <div class="mb-3">
+                    <label asp-for="Especialidad" class="form-label fw-semibold">
+                        Especialidad <span class="text-danger">*</span>
+                    </label>
+                    <select asp-for="Especialidad" class="form-select">
+                        <option value="">-- Seleccione una especialidad --</option>
+                        @foreach (var esp in (List<string>)ViewBag.Especialidades)
+                        {
+                            <option value="@esp">@esp</option>
+                        }
+                    </select>
+                    <div class="form-text">Pediatría solo está disponible para pacientes menores de 15 años.</div>
+                    <span asp-validation-for="Especialidad" class="text-danger small fw-semibold d-block mt-1"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="FechaCita" class="form-label fw-semibold">
+                            Fecha de la cita <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="FechaCita" type="date" class="form-control" />
+                        <div class="form-text">De hoy en adelante. No se atiende los domingos.</div>
+                        <span asp-validation-for="FechaCita" class="text-danger small fw-semibold d-block mt-1"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3">
+                        <label asp-for="Hora" class="form-label fw-semibold">
+                            Hora <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="Hora" class="form-select">
+                            <option value="">-- Seleccione una hora --</option>
+                            @foreach (var h in (List<string>)ViewBag.Horas)
+                            {
+                                <option value="@h">@h</option>
+                            }
+                        </select>
+                        <div class="form-text">Atención de 08:00 a 18:00, cada 30 minutos.</div>
+                        <span asp-validation-for="Hora" class="text-danger small fw-semibold d-block mt-1"></span>
+                    </div>
+                </div>
+
+                <h2 class="h6 text-primary border-bottom pb-2 mt-2 mb-3">3. Información adicional</h2>
+
+                <div class="mb-3">
+                    <label asp-for="MotivoConsulta" class="form-label fw-semibold">
+                        Motivo de la consulta <span class="text-muted fw-normal">(Opcional)</span>
+                    </label>
+                    <textarea asp-for="MotivoConsulta" class="form-control" rows="3" maxlength="200" id="motivoInput" placeholder="Ej: Dolor de garganta desde ayer"></textarea>
+                    <div class="d-flex justify-content-between form-text">
+                        <span>Máximo 200 caracteres.</span>
+                        <span id="contadorMotivo" class="fw-semibold">0 / 200</span>
+                    </div>
+                    <span asp-validation-for="MotivoConsulta" class="text-danger small fw-semibold d-block mt-1"></span>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const motivo = document.getElementById('motivoInput');
+            const contador = document.getElementById('contadorMotivo');
+            function actualizarContador() {
+                const len = motivo.value.length;
+                contador.textContent = len + ' / 200';
+                contador.classList.toggle('text-danger', len >= 190);
+            }
+            if (motivo && contador) {
+                actualizarContador();
+                motivo.addEventListener('input', actualizarContador);
+            }
+        })();
+    </script>
+}
